@@ -3230,3 +3230,19 @@ h2.live-status-title {
 .nav-links .halloween-btn {
   animation: none !important;
 }
+/* Private Jukebox Access */
+
+.private-show-access {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 11px;
+    opacity: 0.20;
+    text-decoration: none;
+    vertical-align: middle;
+    transition: opacity 0.3s ease;
+}
+
+.private-show-access:hover,
+.private-show-access:focus-visible {
+    opacity: 1;
+}
