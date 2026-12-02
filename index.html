@@ -85,9 +85,89 @@ Pixel Light Show
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="icon" type="image/png" href="images/favicon-blue.png">
   <link rel="stylesheet" href="style.css" />
+  <!-- ===== TEMPORARY OPENING NIGHT NOTICE ===== -->
+  <style>
+    #openingDelayPopup {
+      box-sizing: border-box;
+      width: min(92vw, 540px);
+      max-height: 90vh;
+      overflow-y: auto;
+      margin: auto;
+      padding: 32px 24px;
+      border: 2px solid #e53935;
+      border-radius: 20px;
+      background: #101923;
+      color: #fff;
+      text-align: center;
+      font-family: Inter, sans-serif;
+      box-shadow: 0 0 35px #e5393566, 0 0 65px #22c55e33;
+      z-index: 99999;
+    }
+    #openingDelayPopup::backdrop {
+      background: rgba(0, 0, 0, .82);
+      backdrop-filter: blur(4px);
+    }
+    #openingDelayPopup h2 {
+      color: #ff5555;
+      font-size: clamp(24px, 5vw, 36px);
+      margin: 12px 0 18px;
+    }
+    #openingDelayPopup p { line-height: 1.6; margin: 12px 0; }
+    #openingDelayPopup .delay-icon { font-size: 44px; }
+    #openingDelayPopup .delay-date {
+      border-block: 1px solid #35533e;
+      padding: 18px 0;
+      margin: 20px 0;
+    }
+    #openingDelayPopup .delay-date strong {
+      display: block;
+      color: #49e879;
+      font-size: clamp(24px, 5vw, 34px);
+      margin: 8px 0;
+    }
+    #openingDelayPopup .delay-time { font-size: 30px; font-weight: 800; }
+    #openingDelayPopup button { cursor: pointer; font: inherit; }
+    #openingDelayPopup .delay-close {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: transparent;
+      border: 0;
+      color: white;
+      font-size: 28px;
+    }
+    #openingDelayPopup .delay-dismiss {
+      width: 100%;
+      background: #19783c;
+      border: 1px solid #49e879;
+      color: white;
+      border-radius: 10px;
+      padding: 13px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+    #openingDelayPopup small { display: block; margin-top: 15px; color: #aaa; }
+  </style>
 </head>
 
 <body>
+
+  <!-- ===== OPENING DELAY POPUP ===== -->
+  <dialog id="openingDelayPopup" aria-labelledby="openingDelayTitle">
+    <button type="button" class="delay-close" aria-label="Close announcement">&times;</button>
+    <div class="delay-icon" aria-hidden="true">🎄</div>
+    <h2 id="openingDelayTitle">OPENING NIGHT UPDATE</h2>
+    <p>Due to damage from the snow storm last weekend, the opening of the 2026 Hidden Lake Lights Christmas Light Show has been delayed.</p>
+    <div class="delay-date">
+      <span>OUR NEW OPENING DATE</span>
+      <strong>Friday, December 4th</strong>
+      <div class="delay-time">6:00 PM</div>
+    </div>
+    <p>We apologize for the inconvenience and appreciate your patience as we work to get the show back up and running. We look forward to celebrating the Christmas season with you!</p>
+    <button type="button" class="delay-dismiss">Got It!</button>
+    <small>HiddenLakeLights.com</small>
+  </dialog>
+
   <!-- ===== BACKGROUND EFFECTS =====
        These divs create the glowing background and falling snow effect.
   -->
@@ -100,7 +180,7 @@ Pixel Light Show
 
   <div class="top-bar">
     <span class="pulse-dot"></span>
-    The 2026 Christmas Light Show Starts on Saturday November 28th @ 6pm! Scroll down for more details!
+    The 2026 Christmas Light Show Starts on Friday December 4th @ 6pm! Scroll down for more details!
   </div>
 
   <!-- ===== NAVIGATION BAR =====
@@ -269,7 +349,7 @@ Pixel Light Show
       <div class="section-heading reveal">
         <p class="eyebrow">2026 Christmas Show</p>
         <h2>Show Schedule</h2>
-        <p>The 2026 Christmas season opens November 28 at 6 PM. Regular nightly hours are listed below.</p>
+        <p>The 2026 Christmas season opens December 4 at 6 PM. Regular nightly hours are listed below.</p>
       </div>
 
       <div class="schedule-grid">
@@ -322,8 +402,8 @@ Pixel Light Show
   <div class="holiday-icon">🌟</div>
 
   <h3>Opening Night</h3>
-  <p>November 28</p>
-  <p>7PM - 10PM</p>
+  <p>December 4th</p>
+  <p>6PM - 10PM</p>
 
   <div class="countdown-wrap">
     <div class="countdown-label">Countdown</div>
@@ -572,7 +652,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===== COUNTDOWN TARGET DATES =====
   // Uses the current year and counts down to each special show date.
   const currentYear = new Date().getFullYear();
-updateCountdown("openingNightCountdown", new Date(`November 28, ${currentYear} 17:00:00`).getTime());
+updateCountdown("openingNightCountdown", new Date("2026-12-04T18:00:00-06:00").getTime());
   updateCountdown("christmasCountdown", new Date(`December 24, ${currentYear} 17:00:00`).getTime());
   updateCountdown("christmasDayCountdown", new Date(`December 25, ${currentYear} 17:00:00`).getTime());
   updateCountdown("newYearCountdown", new Date(`December 31, ${currentYear} 17:00:00`).getTime());
@@ -617,6 +697,30 @@ updateCountdown("openingNightCountdown", new Date(`November 28, ${currentYear} 1
         bar.setAttribute("aria-valuemax", String(donationGoal2026));
         bar.setAttribute("aria-valuenow", String(donations2026));
       }
+    });
+  </script>
+
+  <!-- ===== POPUP AUTOMATIC EXPIRATION ===== -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const popup = document.getElementById("openingDelayPopup");
+      // December 4, 2026 at 6 PM Central Standard Time.
+      const expires = Date.parse("2026-12-04T18:00:00-06:00");
+      if (Date.now() >= expires) return;
+
+      popup.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => popup.close());
+      });
+      popup.showModal();
+
+      function checkExpiration() {
+        if (Date.now() >= expires) {
+          if (popup.open) popup.close();
+          clearInterval(expirationTimer);
+        }
+      }
+      const expirationTimer = setInterval(checkExpiration, 1000);
+      document.addEventListener("visibilitychange", checkExpiration);
     });
   </script>
 
