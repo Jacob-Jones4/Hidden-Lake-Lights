@@ -3246,3 +3246,67 @@ h2.live-status-title {
 .private-show-access:focus-visible {
     opacity: 1;
 }
+
+<style>
+#hllCountdown {
+    margin-top: 18px;
+}
+
+.hll-next-show-date {
+    color: #65df91;
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.hll-countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 420px;
+}
+
+.hll-countdown-box {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(101, 223, 145, 0.35);
+    border-radius: 12px;
+    padding: 12px 6px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(101, 223, 145, 0.08);
+}
+
+.hll-countdown-number {
+    display: block;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #65df91;
+    line-height: 1.1;
+    text-shadow: 0 0 15px rgba(101, 223, 145, 0.45);
+}
+
+.hll-countdown-unit {
+    display: block;
+    margin-top: 6px;
+    color: #b8c5bd;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+@media (max-width: 480px) {
+    .hll-countdown-grid {
+        gap: 6px;
+    }
+
+    .hll-countdown-box {
+        padding: 10px 4px;
+    }
+
+    .hll-countdown-unit {
+        font-size: 0.55rem;
+        letter-spacing: 0;
+    }
+}
+</style>
