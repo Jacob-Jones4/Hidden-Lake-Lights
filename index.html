@@ -870,7 +870,86 @@ updateCountdown("openingNightCountdown", new Date("2026-12-04T18:00:00-06:00").g
  let busy=false, mode='checking', settings=null;
  const norm=x=>String(x||'').toLowerCase().replace(/\(new!\)/g,'').replace(/[^a-z0-9]/g,'');
  function highlight(song){const aliases={'openingsequence':'2025intro','grandfinale':'liverequiem'};const key=aliases[norm(song?.title)]||norm(song?.title);const matches=[...document.querySelectorAll('.hll-song-row')].filter(r=>key&&norm(r.dataset.song)===key);const match=matches.length===1?matches[0]:matches.find(r=>norm(r.dataset.artist)===norm(song?.artist));document.querySelectorAll('.hll-song-row').forEach(r=>r.classList.toggle('actual-playing',r===match));}
- function countdown(){const el=$('hllCountdown');el.hidden=mode!=='offline';if(el.hidden)return;const now=Date.now();let next=null;for(let day=4;day<=31;day++){const d='2026-12-'+String(day).padStart(2,'0');const time=Date.parse(d+'T'+(day===4?'18':day===25?'16':'17')+':00:00-06:00');if(time>now){next=time;break;}}if(!next){el.textContent='No further shows scheduled this season.';return;}const sec=Math.ceil((next-now)/1000);el.textContent='Next show: '+new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(next)+' • '+Math.floor(sec/86400)+'d '+Math.floor(sec%86400/3600)+'h '+Math.floor(sec%3600/60)+'m '+sec%60+'s';}
+ 
+function countdown() {
+    const el = $('hllCountdown');
+
+    el.hidden = mode !== 'offline';
+
+    if (el.hidden) return;
+
+    const now = Date.now();
+    let next = null;
+
+    for (let day = 4; day <= 31; day++) {
+        const d = '2026-12-' + String(day).padStart(2, '0');
+
+        const time = Date.parse(
+            d + 'T' +
+            (day === 4 ? '18' : day === 25 ? '16' : '17') +
+            ':00:00-06:00'
+        );
+
+        if (time > now) {
+            next = time;
+            break;
+        }
+    }
+
+    if (!next) {
+        el.textContent = 'No further shows scheduled this season.';
+        return;
+    }
+
+    const sec = Math.ceil((next - now) / 1000);
+
+    const days = Math.floor(sec / 86400);
+    const hours = Math.floor(sec % 86400 / 3600);
+    const minutes = Math.floor(sec % 3600 / 60);
+    const seconds = sec % 60;
+
+    const pad = n => String(n).padStart(2, '0');
+
+    const date = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Chicago',
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+    }).format(next);
+
+    el.innerHTML = `
+        <div class="hll-next-show-date">
+            Next show: ${date}
+        </div>
+
+        <div class="hll-countdown-grid">
+
+            <div class="hll-countdown-box">
+                <span class="hll-countdown-number">${pad(days)}</span>
+                <span class="hll-countdown-unit">Days</span>
+            </div>
+
+            <div class="hll-countdown-box">
+                <span class="hll-countdown-number">${pad(hours)}</span>
+                <span class="hll-countdown-unit">Hours</span>
+            </div>
+
+            <div class="hll-countdown-box">
+                <span class="hll-countdown-number">${pad(minutes)}</span>
+                <span class="hll-countdown-unit">Minutes</span>
+            </div>
+
+            <div class="hll-countdown-box">
+                <span class="hll-countdown-number">${pad(seconds)}</span>
+                <span class="hll-countdown-unit">Seconds</span>
+            </div>
+
+        </div>
+    `;
+}
+
  setInterval(countdown,1000);
  async function loadSettings(){try{const r=await fetch('https://interactive.hiddenlakelights.com/api/site-settings',{cache:'no-store'});if(!r.ok)return;settings=await r.json();const money=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});for(const [id,n] of [['donationRaisedAmount',settings.amount],['donationSeasonStat',settings.amount],['donationGoalAmount',settings.goal],['donationGoalStat',settings.goal],['donationLifetimeStat',settings.history+settings.amount]])$(id).textContent=money(n);const percent=settings.amount/settings.goal*100;$('donationProgressPercent').textContent=Math.round(percent)+'% of goal';$('donationProgressFill').style.width=Math.min(100,percent)+'%';$('donationProgressBar').setAttribute('aria-valuenow',settings.amount);$('donationProgressBar').setAttribute('aria-valuemax',settings.goal);let banner=$('hllAdminNotice');if(!banner){banner=document.createElement('div');banner.id='hllAdminNotice';banner.className='top-bar';document.querySelector('.top-bar').after(banner);}banner.hidden=!settings.notice||!settings.banner;banner.textContent=settings.notice||'';}catch{}}
  loadSettings();setInterval(loadSettings,30000);
