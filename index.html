@@ -148,7 +148,16 @@ Pixel Light Show
     }
     #openingDelayPopup small { display: block; margin-top: 15px; color: #aaa; }
   </style>
-<style>.hll-live-eq{display:flex;gap:3px;height:20px;align-items:end;margin-top:8px}.hll-live-eq i{width:4px;height:100%;background:#65df91;border-radius:3px;transform-origin:bottom;animation:hllLiveBeat .8s ease-in-out infinite alternate;animation-delay:var(--d)}@keyframes hllLiveBeat{from{transform:scaleY(.2)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.hll-live-eq i{animation:none}}#hllLiveMusic[hidden],#hllLiveArt[hidden],#hllLiveNext[hidden],#hllLiveError[hidden]{display:none!important}</style></head>
+<style>.hll-live-eq{display:flex;gap:3px;height:20px;align-items:end;margin-top:8px}.hll-live-eq i{width:4px;height:100%;background:#65df91;border-radius:3px;transform-origin:bottom;animation:hllLiveBeat .8s ease-in-out infinite alternate;animation-delay:var(--d)}@keyframes hllLiveBeat{from{transform:scaleY(.2)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.hll-live-eq i{animation:none}}#hllLiveMusic[hidden],#hllLiveArt[hidden],#hllLiveNext[hidden],#hllLiveError[hidden]{display:none!important}</style><style>
+#hllActualStatus {--actual-color:#f5c451;}
+#hllActualStatus[data-playback="live"] {--actual-color:#48ff98;}
+#hllActualStatus[data-playback="offline"] {--actual-color:#ff5267;}
+#hllActualStatus .live-status-dot {background:var(--actual-color)!important;box-shadow:0 0 15px var(--actual-color)!important;}
+#hllActualStatus .live-status-title {color:var(--actual-color)!important;}
+#hllActualStatus[data-playback]:not([data-playback="live"]) .live-status-dot {animation:none!important;}
+#hllActualStatus [hidden] {display:none!important;}
+</style>
+</head>
 
 <body>
 
@@ -276,13 +285,13 @@ Pixel Light Show
     </section>
 
     <!-- ===== LIVE SHOW STATUS ===== -->
-    <section class="live-status-section" aria-labelledby="christmasLiveStatusTitle">
-      <div class="live-status-card christmas-live-status reveal" id="liveShowStatus" data-season="christmas">
+    <section class="live-status-section" aria-labelledby="hllActualTitle">
+      <div class="live-status-card christmas-live-status reveal" id="hllActualStatus" data-playback="checking">
         <div class="live-status-indicator" aria-hidden="true"><span class="live-status-dot"></span></div>
         <div class="live-status-copy">
           <p class="live-status-label">2026 Christmas Show Status</p>
-          <h2 id="christmasLiveStatusTitle" class="live-status-title">Checking show status...</h2>
-          <p class="live-status-message" id="liveShowStatusMessage">Loading the current Hidden Lake Lights schedule.</p>
+          <h2 id="hllActualTitle" class="live-status-title">Checking show status...</h2>
+          <p class="live-status-message" id="hllActualMessage">Connecting to the live show controller.</p>
           <div id="hllLiveMusic" hidden style="margin-top:18px;border-top:1px solid #ffffff22;padding-top:16px">
             <div style="display:flex;align-items:center;gap:14px">
               <img id="hllLiveArt" alt="Album artwork" hidden referrerpolicy="no-referrer" style="width:76px;height:76px;object-fit:cover;border-radius:12px">
@@ -791,29 +800,25 @@ updateCountdown("openingNightCountdown", new Date("2026-12-04T18:00:00-06:00").g
 (() => {
  const $=id=>document.getElementById(id), panel=$('hllLiveMusic'), art=$('hllLiveArt'), error=$('hllLiveError');
  let busy=false;
- function scheduledWindow(){
-   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
-   const d=+parts.day,m=+parts.month,y=+parts.year,t=+parts.hour*60+ +parts.minute;
-   if(y===2027&&m===1&&d===1&&t<30)return true;
-   if(y!==2026||m!==12||d<4)return false;
-   const start=d===4?1080:d===25?960:1020;
-   const end=d===31?1440:[24,25].includes(d)?1380:['Fri','Sat'].includes(parts.weekday)?1320:parts.weekday==='Sun'?1290:1260;
-   return t>=start&&t<end+30;
+ function status(mode,title,message){
+   $('hllActualStatus').dataset.playback=mode;
+   $('hllActualTitle').textContent=title;
+   $('hllActualMessage').textContent=message;
  }
  async function update(){
    if(busy||document.hidden)return;
-   if(!scheduledWindow()){panel.hidden=true;error.hidden=true;return;}
    busy=true;
    try{
      const r=await fetch('https://interactive.hiddenlakelights.com/api/now-playing',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8000)});
      if(!r.ok)throw Error('Status unavailable');
      const s=await r.json(); if(!s.available)throw Error('Status unavailable');
      error.hidden=true;panel.hidden=!s.now;
-     if(!s.now)return;
+     if(!s.now){status('offline','SHOW OFFLINE','The Christmas light show is not currently running. Check the schedule below for show hours.');return;}
+     status('live','THE SHOW IS LIVE!','Enjoy the Christmas light show and tune your radio to 90.1 FM.');
      $('hllLiveSong').textContent=s.now.title;$('hllLiveArtist').textContent=s.now.artist||'';
      const url=s.now.imageUrl||'';if(art.dataset.url!==url){art.dataset.url=url;art.hidden=!url;if(url)art.src=url;else art.removeAttribute('src');}
      $('hllLiveNext').hidden=!s.next;$('hllLiveNext').textContent=s.next?'UP NEXT · '+s.next.title:'';
-   }catch{panel.hidden=true;error.hidden=false;}finally{busy=false;}
+   }catch{panel.hidden=true;error.hidden=true;status('unavailable','LIVE STATUS UNAVAILABLE','Unable to connect to the show controller. Please check again shortly.');}finally{busy=false;}
  }
  art.addEventListener('error',()=>{art.hidden=true});
  update();setInterval(update,5000);document.addEventListener('visibilitychange',update);
