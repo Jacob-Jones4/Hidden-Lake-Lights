@@ -200,6 +200,7 @@ Pixel Light Show
         <a href="#home">Home</a>
         <a href="#about">About</a>
         <a href="#schedule">Schedule</a>
+        <a href="#christmas-playlist">Playlist</a>
         <a href="#donate">Donate</a>
         <a href="halloween.html" class="halloween-btn">🎃 Halloween</a>
         <a href="whats-new.html">What’s New?</a>
@@ -257,7 +258,7 @@ Pixel Light Show
 
       <div class="stat-card reveal">
         <span class="stat-icon">🎄</span>
-        <h3>32,712</h3>
+        <h3>24,990</h3>
         <p>Christmas Lights</p>
       </div>
 
@@ -467,6 +468,32 @@ Pixel Light Show
 </div>
 
 </section>
+<section class="section dark-panel" id="christmas-playlist">
+<style>
+#christmas-playlist details{max-width:1000px;margin:18px auto;border:1px solid #ffffff30;border-radius:16px;background:#101923;padding:18px;color:white}#christmas-playlist summary{cursor:pointer;font-weight:800;color:#64e58a}#christmas-playlist table{width:100%;border-collapse:collapse;font-size:.92rem}#christmas-playlist td,#christmas-playlist th{padding:10px;text-align:left;border-bottom:1px solid #ffffff20}#christmas-playlist .playing{background:#175b36}#christmas-playlist input{padding:8px;margin:12px;color:white;background:#182630;border:1px solid #ffffff55;border-radius:8px}#christmas-playlist .hll-scroll{overflow-x:auto}#christmas-playlist li{padding:5px}#christmas-playlist p{margin:12px 0}
+</style>
+<div class="section-heading"><p class="eyebrow">2026 Christmas Show</p><h2>Christmas Playlist &amp; Song Schedule</h2><p>Find your favorite songs and plan your visit. Tune to 90.1 FM!</p></div>
+<details><summary>See Christmas Playlist</summary><ol id="hllSongs"></ol></details>
+<details><summary>See Song Schedule</summary><label for="hllDate">Show date</label><input type="date" id="hllDate" min="2026-12-04" max="2026-12-31"><p id="hllHours"></p><p>Estimated times in Central Time. Song requests, weather and operational changes may affect playback. The current sequence finishes at closing time before LIVE REQUIEM begins.</p><label><input type="checkbox" id="hllTransitions"> Show announcements and transitions</label><div class="hll-scroll"><table><thead><tr><th>Start time</th><th>Song / sequence</th><th>End time</th></tr></thead><tbody id="hllRows"></tbody></table></div></details>
+<script>(()=>{
+const tracks=[[0, "2025 Intro", ""], [324810, "Dreams of Fireflies", "Trans-Siberian Orchestra"], [466810, "01", ""], [480210, "Polar Express", ""], [683435, "02", ""], [697535, "Joy to the World", ""], [911295, "03", ""], [924095, "Mozart and Memories", "Trans-Siberian Orchestra"], [1237245, "04", ""], [1249345, "Little Drummer Boy", ""], [1461345, "05", ""], [1472995, "The 12 Days of Christmas", "Straight No Chaser"], [1650720, "06", ""], [1664820, "Talking Trees – Part 1", "Irwin Family"], [1735820, "Christmas Eve Sarajevo", "Trans-Siberian Orchestra"], [1941170, "07", ""], [1955320, "Jingle Bells", ""], [2208980, "Talking Trees – Part 2", ""], [2249911, "08", ""], [2261361, "Nutrocker", "Trans-Siberian Orchestra"], [2507211, "09", ""], [2518461, "Blue Christmas", ""], [2659111, "10", ""], [2671336, "You Make It Feel Like Christmas", "Gwen Stefani feat. Blake Shelton"], [2828101, "11", ""], [2841501, "Star Wars", ""], [3142611, "12", ""], [3155461, "Hallelujah", ""], [3426411, "13", ""], [3438011, "Good King Joy", "Trans-Siberian Orchestra"], [3621011, "14", ""], [3632761, "KPOP Demon Hunters Mashup", ""], [3935186, "Talking Trees – Part 3", ""], [3983440, "15", ""], [3994790, "First Snow", "Trans-Siberian Orchestra"], [4225410, "16", ""], [4237960, "Dueling Jingle Bells", ""], [4357610, "17", ""], [4371310, "Into the Unknown", ""], [4560185, "18", ""], [4572335, "Christmas Wrapping", ""], [4784735, "19", ""], [4796485, "Christmas Can Can", "Straight No Chaser"], [4956735, "20", ""], [4968035, "Celebration", ""], [5125735, "21", ""], [5138485, "Wizards in Winter", "Trans-Siberian Orchestra"], [5324425, "22", ""], [5337975, "The Mountain", ""], [5631600, "23", ""], [5644050, "I Want a Hippopotamus for Christmas (NEW!)", ""], [5799075, "24", ""], [5812375, "Carol of the Bells METAL", ""], [5966795, "25", ""], [5978395, "Boughs of Holly", "Trans-Siberian Orchestra"], [6243395, "26", ""], [6257195, "Jingle Bells", "Basshunter"], [6427470, "27", ""], [6441920, "An Angel Came Down", "Trans-Siberian Orchestra"], [6673420, "28", ""], [6685170, "Wish Liszt", "Trans-Siberian Orchestra"], [6903170, "29", ""], [6915070, "A Mad Russian's Christmas", "Trans-Siberian Orchestra"], [7197530, "30", ""], [7209480, "LIVE REQUIEM", ""]];
+const intro=tracks[1][0], loopEnd=tracks.at(-1)[0], finale=517000;
+const date=document.getElementById('hllDate'), rows=document.getElementById('hllRows'), toggle=document.getElementById('hllTransitions');
+const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',second:'2-digit'});
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const label=t=> /^\d+$/.test(t[1])?'Announcement '+t[1]:t[1]+(t[2]?' – '+t[2]:'');
+for(const t of tracks.filter(t=>!/^\d+$/.test(t[1]))){const li=document.createElement('li');li.textContent=label(t);document.getElementById('hllSongs').append(li);}
+date.value=today()<'2026-12-04'?'2026-12-04':today()>'2026-12-31'?'2026-12-31':today();
+function render(){rows.replaceChildren();const d=date.value;if(!d||d<'2026-12-04'||d>'2026-12-31'){document.getElementById('hllHours').textContent='Select a date from December 4–31.';return;}
+const weekday=new Date(d+'T12:00:00-06:00').getUTCDay();let start=17,end=weekday===0?21.5:weekday===5||weekday===6?22:21;
+if(d==='2026-12-04'){start=18;end=22;}if(d==='2026-12-24')end=23;if(d==='2026-12-25'){start=16;end=23;}if(d==='2026-12-31')end=24;
+const midnight=Date.parse(d+'T00:00:00-06:00'), opening=midnight+start*3600000, closing=midnight+end*3600000;
+let cursor=opening;const now=Date.now();
+function add(t,duration){const finish=cursor+duration;if(toggle.checked||!/^\d+$/.test(t[1])){const tr=document.createElement('tr');if(now>=cursor&&now<finish)tr.className='playing';for(const value of [fmt.format(cursor),label(t),fmt.format(finish)]){const td=document.createElement('td');td.textContent=value;tr.append(td);}rows.append(tr);}cursor=finish;}
+add(tracks[0],intro);let i=1;while(cursor<closing){add(tracks[i],tracks[i+1][0]-tracks[i][0]);i++;if(i===tracks.length-1)i=1;}const finaleStart=cursor;add(tracks.at(-1),finale);
+document.getElementById('hllHours').textContent='Scheduled hours: '+fmt.format(opening)+' – '+fmt.format(closing)+' | Estimated finale: '+fmt.format(finaleStart)+' | Estimated end: '+fmt.format(cursor);}
+date.addEventListener('change',render);toggle.addEventListener('change',render);render();setInterval(render,15000);
+})();</script></section>
     
     <!-- ===== DONATION SECTION =====
          Main donation callout card with links to donate and view donation history.
@@ -596,14 +623,6 @@ Pixel Light Show
 
   <footer>
     <p>© <span id="year"></span> Hidden Lake Lights. St. Peters, Missouri.   Design: Jacob Jones</p>
-    <a
-    href="https://interactive.hiddenlakelights.com/"
-    class="private-show-access"
-    aria-label="Private show access"
-    title="Private access"
->
-    &#128274;
-</a>
   </footer>
 
   <!-- ===== MAIN JAVASCRIPT FILE =====
@@ -662,7 +681,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const currentYear = new Date().getFullYear();
 updateCountdown("openingNightCountdown", new Date("2026-12-04T18:00:00-06:00").getTime());
   updateCountdown("christmasCountdown", new Date(`December 24, ${currentYear} 17:00:00`).getTime());
-  updateCountdown("christmasDayCountdown", new Date(`December 25, ${currentYear} 17:00:00`).getTime());
+  updateCountdown("christmasDayCountdown", new Date(`December 25, ${currentYear} 16:00:00`).getTime());
   updateCountdown("newYearCountdown", new Date(`December 31, ${currentYear} 17:00:00`).getTime());
   });
 </script>
