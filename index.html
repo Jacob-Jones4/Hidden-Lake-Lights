@@ -157,7 +157,7 @@ Pixel Light Show
 #hllActualStatus[data-playback]:not([data-playback="live"]) .live-status-dot {animation:none!important;}
 #hllActualStatus [hidden] {display:none!important;}
 </style>
-</head>
+<style>.hll-song-row.actual-playing{background:#19492d!important;box-shadow:inset 4px 0 #65df91}.actual-playing .hll-song-title:after{content:"  • NOW PLAYING";color:#65df91;font-size:11px}</style></head>
 
 <body>
 
@@ -298,7 +298,7 @@ Pixel Light Show
               <div style="min-width:0"><small style="color:#65df91;font-weight:800;letter-spacing:2px">NOW PLAYING</small><div id="hllLiveSong" style="font-size:1.25rem;font-weight:800;overflow-wrap:anywhere"></div><div id="hllLiveArtist" style="opacity:.8"></div><div class="hll-live-eq" aria-hidden="true"><i style="--d:-0.0s"></i><i style="--d:-0.13s"></i><i style="--d:-0.26s"></i><i style="--d:-0.39s"></i><i style="--d:-0.52s"></i><i style="--d:-0.65s"></i><i style="--d:-0.78s"></i><i style="--d:-0.91s"></i><i style="--d:-1.04s"></i><i style="--d:-1.17s"></i><i style="--d:-1.3s"></i><i style="--d:-1.4300000000000002s"></i></div></div>
             </div><p id="hllLiveNext" hidden style="margin:12px 0 0;font-size:.85rem"></p>
           </div>
-          <p id="hllLiveError" hidden style="font-size:.8rem;opacity:.7">Live song information unavailable.</p>
+          <div id="hllCountdown" hidden style="margin-top:16px;color:#65df91;font-weight:800;font-size:1.2rem"></div><p id="hllLiveError" hidden style="font-size:.8rem;opacity:.7">Live song information unavailable.</p>
         </div>
         <div class="live-status-radio">
           <span>📻</span>
@@ -514,7 +514,7 @@ Pixel Light Show
     .hll-help { font-size:13px; color:#aaa; margin:12px 0 0; line-height:1.6; }
     @media(max-width:600px) { .hll-song-row { grid-template-columns:32px minmax(0,1fr); padding:13px; gap:10px; } .hll-song-time { grid-column:2; text-align:left; } .hll-song-header { padding:15px; } .hll-song-title { font-size:15px; } .hll-schedule-table { font-size:12px; } .hll-schedule-table th,.hll-schedule-table td { padding:9px 7px; } }
 #christmas-playlist .hll-schedule-controls input[type=date]{color-scheme:dark;background:#171d19;color:white;border:1px solid #397b50;border-radius:8px;padding:10px 12px;font:inherit} #christmas-playlist .hll-schedule-controls .check{display:flex;align-items:center;align-self:center;gap:8px} #christmas-playlist .hll-schedule-table .playing{background:#19492d;outline:1px solid #65df91} #christmas-playlist .hll-note{color:#b5bdb8;font-size:13px;line-height:1.6;margin:12px 0} #christmas-playlist .hll-new{background:#e6c34c;color:#171717;border-radius:5px;padding:3px 6px;font-size:10px;white-space:nowrap} #christmas-playlist .hll-schedule-table td:last-child{white-space:nowrap} #christmas-playlist .hll-song-row:last-child{border-bottom:0}</style>
-<div class="section-heading"><p class="eyebrow">The Soundtrack of Christmas</p><h2>🎵 Christmas Setlist &amp; Schedule</h2><p>See when each song plays throughout the night. Tune to 90.1 FM!</p></div>
+<div class="section-heading"><p class="eyebrow">The Soundtrack of Christmas</p><h2>🎵 Christmas Song List &amp; Schedule</h2><p>See when each song plays throughout the night. Tune to 90.1 FM!</p></div>
 <div class="hll-song-wrap"><div class="hll-song-panel"><div class="hll-song-header"><span>🎄 2026 Christmas Playlist</span><span class="hll-song-radio">📻 90.1 FM</span></div><div id="hllSongs"></div></div>
 <div class="section-heading" style="margin-top:48px"><p class="eyebrow">Plan Your Visit</p><h2>Nightly Song Times</h2><p>Calculated from the exact xSchedule offsets.</p></div>
 <div class="hll-schedule-controls"><label for="hllDate">Show night<input type="date" id="hllDate" min="2026-12-04" max="2026-12-31"></label><button type="button" id="hllNowBtn">Jump to Now</button><label class="check"><input type="checkbox" id="hllTransitions"> Show announcements</label></div><div id="hllHours" class="hll-schedule-status" aria-live="polite"></div><div class="hll-schedule-scroll" id="hllScheduleScroll"><table class="hll-schedule-table"><thead><tr><th>Start time</th><th>Song</th><th>Playthrough</th></tr></thead><tbody id="hllRows"></tbody></table></div><p class="hll-note">Estimated times in Central Time. Remote Falcon requests, weather and operational changes may affect playback. The current sequence finishes at closing time before LIVE REQUIEM begins.</p></div>
@@ -593,7 +593,7 @@ const date=document.getElementById('hllDate'), rows=document.getElementById('hll
 const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',second:'2-digit'});
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const label=t=> /^\d+$/.test(t[1])?'Announcement '+t[1]:t[1]+(t[2]?' – '+t[2]:'');
-let number=0;for(const t of tracks.filter(t=>!/^\d+$/.test(t[1]))){const row=document.createElement('div');row.className='hll-song-row';const special=t===tracks[0]?'OPENING ONLY':t===tracks.at(-1)?'FINALE ONLY':t[1].includes('(NEW!)')?'New!':'';const n=document.createElement('span');n.className='hll-song-number';n.textContent=t===tracks[0]||t===tracks.at(-1)?'★':++number;const info=document.createElement('div');const title=document.createElement('div');title.className='hll-song-title';title.textContent=t[1].replace(' (NEW!)','');if(special){const badge=document.createElement('span');badge.className='hll-new';badge.textContent=special;title.append(' ',badge);}info.append(title);if(t[2]){const artist=document.createElement('div');artist.className='hll-song-artist';artist.textContent=t[2];info.append(artist);}const time=document.createElement('span');time.className='hll-song-time';const seconds=Math.round((t===tracks.at(-1)?finale:tracks[tracks.indexOf(t)+1][0]-t[0])/1000);time.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');row.append(n,info,time);document.getElementById('hllSongs').append(row);}
+let number=0;for(const t of tracks.filter(t=>!/^\d+$/.test(t[1]))){const row=document.createElement('div');row.className='hll-song-row';row.dataset.song=t[1];row.dataset.artist=t[2];const special=t===tracks[0]?'OPENING ONLY':t===tracks.at(-1)?'FINALE ONLY':t[1].includes('(NEW!)')?'New!':'';const n=document.createElement('span');n.className='hll-song-number';n.textContent=t===tracks[0]||t===tracks.at(-1)?'★':++number;const info=document.createElement('div');const title=document.createElement('div');title.className='hll-song-title';title.textContent=t[1].replace(' (NEW!)','');if(special){const badge=document.createElement('span');badge.className='hll-new';badge.textContent=special;title.append(' ',badge);}info.append(title);if(t[2]){const artist=document.createElement('div');artist.className='hll-song-artist';artist.textContent=t[2];info.append(artist);}const time=document.createElement('span');time.className='hll-song-time';const seconds=Math.round((t===tracks.at(-1)?finale:tracks[tracks.indexOf(t)+1][0]-t[0])/1000);time.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');row.append(n,info,time);document.getElementById('hllSongs').append(row);}
 
 date.value=today()<'2026-12-04'?'2026-12-04':today()>'2026-12-31'?'2026-12-31':today();
 function render(){rows.replaceChildren();const d=date.value;if(!d||d<'2026-12-04'||d>'2026-12-31'){document.getElementById('hllHours').textContent='Select a date from December 4–31.';return;}
@@ -867,9 +867,16 @@ updateCountdown("openingNightCountdown", new Date("2026-12-04T18:00:00-06:00").g
 <script>
 (() => {
  const $=id=>document.getElementById(id), panel=$('hllLiveMusic'), art=$('hllLiveArt'), error=$('hllLiveError');
- let busy=false;
+ let busy=false, mode='checking', settings=null;
+ const norm=x=>String(x||'').toLowerCase().replace(/\(new!\)/g,'').replace(/[^a-z0-9]/g,'');
+ function highlight(song){const aliases={'openingsequence':'2025intro','grandfinale':'liverequiem'};const key=aliases[norm(song?.title)]||norm(song?.title);const matches=[...document.querySelectorAll('.hll-song-row')].filter(r=>key&&norm(r.dataset.song)===key);const match=matches.length===1?matches[0]:matches.find(r=>norm(r.dataset.artist)===norm(song?.artist));document.querySelectorAll('.hll-song-row').forEach(r=>r.classList.toggle('actual-playing',r===match));}
+ function countdown(){const el=$('hllCountdown');el.hidden=mode!=='offline';if(el.hidden)return;const now=Date.now();let next=null;for(let day=4;day<=31;day++){const d='2026-12-'+String(day).padStart(2,'0');const time=Date.parse(d+'T'+(day===4?'18':day===25?'16':'17')+':00:00-06:00');if(time>now){next=time;break;}}if(!next){el.textContent='No further shows scheduled this season.';return;}const sec=Math.ceil((next-now)/1000);el.textContent='Next show: '+new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(next)+' • '+Math.floor(sec/86400)+'d '+Math.floor(sec%86400/3600)+'h '+Math.floor(sec%3600/60)+'m '+sec%60+'s';}
+ setInterval(countdown,1000);
+ async function loadSettings(){try{const r=await fetch('https://interactive.hiddenlakelights.com/api/site-settings',{cache:'no-store'});if(!r.ok)return;settings=await r.json();const money=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});for(const [id,n] of [['donationRaisedAmount',settings.amount],['donationSeasonStat',settings.amount],['donationGoalAmount',settings.goal],['donationGoalStat',settings.goal],['donationLifetimeStat',settings.history+settings.amount]])$(id).textContent=money(n);const percent=settings.amount/settings.goal*100;$('donationProgressPercent').textContent=Math.round(percent)+'% of goal';$('donationProgressFill').style.width=Math.min(100,percent)+'%';$('donationProgressBar').setAttribute('aria-valuenow',settings.amount);$('donationProgressBar').setAttribute('aria-valuemax',settings.goal);let banner=$('hllAdminNotice');if(!banner){banner=document.createElement('div');banner.id='hllAdminNotice';banner.className='top-bar';document.querySelector('.top-bar').after(banner);}banner.hidden=!settings.notice||!settings.banner;banner.textContent=settings.notice||'';}catch{}}
+ loadSettings();setInterval(loadSettings,30000);
+ function setMode(value){mode=value;countdown();if(value!=='live')highlight(null);}
  function status(mode,title,message){
-   $('hllActualStatus').dataset.playback=mode;
+   $('hllActualStatus').dataset.playback=mode; setMode(mode);
    $('hllActualTitle').textContent=title;
    $('hllActualMessage').textContent=message;
  }
@@ -881,8 +888,9 @@ updateCountdown("openingNightCountdown", new Date("2026-12-04T18:00:00-06:00").g
      if(!r.ok)throw Error('Status unavailable');
      const s=await r.json(); if(!s.available)throw Error('Status unavailable');
      error.hidden=true;panel.hidden=!s.now;
+     if(!s.now&&settings?.status&&settings.status!=='auto'){status('override','SHOW '+settings.status.toUpperCase(),settings.notice||'Please check back for updates.');return;}
      if(!s.now){status('offline','SHOW OFFLINE','The Christmas light show is not currently running. Check the schedule below for show hours.');return;}
-     status('live','THE SHOW IS LIVE!','Enjoy the Christmas light show and tune your radio to 90.1 FM.');
+     highlight(s.now);status('live','THE SHOW IS LIVE!','Enjoy the Christmas light show and tune your radio to 90.1 FM.');
      $('hllLiveSong').textContent=s.now.title;$('hllLiveArtist').textContent=s.now.artist||'';
      const url=s.now.imageUrl||'';if(art.dataset.url!==url){art.dataset.url=url;art.hidden=!url;if(url)art.src=url;else art.removeAttribute('src');}
      $('hllLiveNext').hidden=!s.next;$('hllLiveNext').textContent=s.next?'UP NEXT · '+s.next.title:'';
