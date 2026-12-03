@@ -469,12 +469,39 @@ Pixel Light Show
 
 </section>
 <section class="section dark-panel" id="christmas-playlist">
-<style>
-#christmas-playlist details{max-width:1000px;margin:18px auto;border:1px solid #ffffff30;border-radius:16px;background:#101923;padding:18px;color:white}#christmas-playlist summary{cursor:pointer;font-weight:800;color:#64e58a}#christmas-playlist table{width:100%;border-collapse:collapse;font-size:.92rem}#christmas-playlist td,#christmas-playlist th{padding:10px;text-align:left;border-bottom:1px solid #ffffff20}#christmas-playlist .playing{background:#175b36}#christmas-playlist input{padding:8px;margin:12px;color:white;background:#182630;border:1px solid #ffffff55;border-radius:8px}#christmas-playlist .hll-scroll{overflow-x:auto}#christmas-playlist li{padding:5px}#christmas-playlist p{margin:12px 0}
-</style>
-<div class="section-heading"><p class="eyebrow">2026 Christmas Show</p><h2>Christmas Playlist &amp; Song Schedule</h2><p>Find your favorite songs and plan your visit. Tune to 90.1 FM!</p></div>
-<details><summary>See Christmas Playlist</summary><ol id="hllSongs"></ol></details>
-<details><summary>See Song Schedule</summary><label for="hllDate">Show date</label><input type="date" id="hllDate" min="2026-12-04" max="2026-12-31"><p id="hllHours"></p><p>Estimated times in Central Time. Song requests, weather and operational changes may affect playback. The current sequence finishes at closing time before LIVE REQUIEM begins.</p><label><input type="checkbox" id="hllTransitions"> Show announcements and transitions</label><div class="hll-scroll"><table><thead><tr><th>Start time</th><th>Song / sequence</th><th>End time</th></tr></thead><tbody id="hllRows"></tbody></table></div></details>
+<style>    .hll-song-wrap { max-width: 950px; margin: 35px auto 0; color: #f8f8f8; }
+    .hll-song-panel { background:#111; border:1px solid #285b3b; border-radius:16px; overflow:hidden; box-shadow:0 0 30px #22c55e15; }
+    .hll-song-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:linear-gradient(90deg,#17432a,#280e15); border-bottom:2px solid #d93b46; padding:18px 22px; font-weight:750; }
+    .hll-song-radio { color:#a6e9b5; font-size:14px; }
+    .hll-song-row { display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:15px; align-items:center; padding:15px 22px; border-bottom:1px solid #2a2a2a; }
+    .hll-song-row:last-child { border-bottom:0; }
+    .hll-song-row:nth-child(even) { background:#ffffff05; }
+    .hll-song-number { color:#65df91; font-weight:800; font-size:19px; }
+    .hll-song-title { font-size:16px; font-weight:700; color:#fff; line-height:1.5; }
+    .hll-song-artist { font-size:13px; color:#aaa; margin-top:3px; }
+    .hll-song-note { font-size:12px; color:#a6e9b5; margin-top:5px; }
+    .hll-new { display:inline-block; font-size:10px; background:#ff8000; color:#141414; padding:3px 7px; border-radius:4px; vertical-align:middle; margin-left:6px; font-weight:900; }
+    .hll-song-time { font-variant-numeric:tabular-nums; font-size:13px; color:#a6e9b5; text-align:right; white-space:nowrap; }
+    .hll-schedule-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:24px 0; }
+    .hll-schedule-controls label { display:grid; gap:6px; color:#ddd; font-size:13px; }
+    .hll-schedule-controls select { color:#fff; background:#1b1b1b; border:1px solid #397b50; border-radius:8px; padding:10px 12px; font:inherit; }
+    .hll-schedule-controls button { background:#65df91; color:#151515; font-weight:800; border:0; border-radius:8px; padding:11px 16px; cursor:pointer; }
+    .hll-schedule-status { margin:12px 0; color:#a6e9b5; font-weight:650; }
+    .hll-schedule-scroll { max-height:540px; overflow:auto; border:1px solid #285b3b; border-radius:12px; background:#101010; }
+    .hll-schedule-table { width:100%; border-collapse:collapse; color:#eee; font-size:14px; }
+    .hll-schedule-table th { position:sticky; top:0; z-index:1; background:#17432a; text-align:left; padding:12px; }
+    .hll-schedule-table td { padding:11px 12px; border-bottom:1px solid #2b2b2b; }
+    .hll-schedule-table td:first-child { white-space:nowrap; color:#a6e9b5; font-variant-numeric:tabular-nums; }
+    .hll-schedule-table tr.hll-current { background:#19492d; outline:1px solid #65df91; }
+    .hll-schedule-table tr.hll-opening { background:#302027; }
+    .hll-schedule-table tr:last-child td { border-bottom:0; }
+    .hll-help { font-size:13px; color:#aaa; margin:12px 0 0; line-height:1.6; }
+    @media(max-width:600px) { .hll-song-row { grid-template-columns:32px minmax(0,1fr); padding:13px; gap:10px; } .hll-song-time { grid-column:2; text-align:left; } .hll-song-header { padding:15px; } .hll-song-title { font-size:15px; } .hll-schedule-table { font-size:12px; } .hll-schedule-table th,.hll-schedule-table td { padding:9px 7px; } }
+#christmas-playlist .hll-schedule-controls input[type=date]{color-scheme:dark;background:#171d19;color:white;border:1px solid #397b50;border-radius:8px;padding:10px 12px;font:inherit} #christmas-playlist .hll-schedule-controls .check{display:flex;align-items:center;align-self:center;gap:8px} #christmas-playlist .hll-schedule-table .playing{background:#19492d;outline:1px solid #65df91} #christmas-playlist .hll-note{color:#b5bdb8;font-size:13px;line-height:1.6;margin:12px 0} #christmas-playlist .hll-new{background:#e6c34c;color:#171717;border-radius:5px;padding:3px 6px;font-size:10px;white-space:nowrap} #christmas-playlist .hll-schedule-table td:last-child{white-space:nowrap} #christmas-playlist .hll-song-row:last-child{border-bottom:0}</style>
+<div class="section-heading"><p class="eyebrow">The Soundtrack of Christmas</p><h2>🎵 Christmas Song List &amp; Schedule</h2><p>See when each song plays throughout the night. Tune to 90.1 FM!</p></div>
+<div class="hll-song-wrap"><div class="hll-song-panel"><div class="hll-song-header"><span>🎄 2026 Christmas Playlist</span><span class="hll-song-radio">📻 90.1 FM</span></div><div id="hllSongs"></div></div>
+<div class="section-heading" style="margin-top:48px"><p class="eyebrow">Plan Your Visit</p><h2>Nightly Song Times</h2><p>Calculated from the exact xSchedule offsets.</p></div>
+<div class="hll-schedule-controls"><label for="hllDate">Show night<input type="date" id="hllDate" min="2026-12-04" max="2026-12-31"></label><button type="button" id="hllNowBtn">Jump to Now</button><label class="check"><input type="checkbox" id="hllTransitions"> Show announcements</label></div><div id="hllHours" class="hll-schedule-status" aria-live="polite"></div><div class="hll-schedule-scroll" id="hllScheduleScroll"><table class="hll-schedule-table"><thead><tr><th>Start time</th><th>Song</th><th>Playthrough</th></tr></thead><tbody id="hllRows"></tbody></table></div><p class="hll-note">Estimated times in Central Time. Remote Falcon requests, weather and operational changes may affect playback. The current sequence finishes at closing time before LIVE REQUIEM begins.</p></div>
 <script>(()=>{
 const tracks=[[0, "2025 Intro", ""], [324810, "Dreams of Fireflies", "Trans-Siberian Orchestra"], [466810, "01", ""], [480210, "Polar Express", ""], [683435, "02", ""], [697535, "Joy to the World", ""], [911295, "03", ""], [924095, "Mozart and Memories", "Trans-Siberian Orchestra"], [1237245, "04", ""], [1249345, "Little Drummer Boy", ""], [1461345, "05", ""], [1472995, "The 12 Days of Christmas", "Straight No Chaser"], [1650720, "06", ""], [1664820, "Talking Trees – Part 1", "Irwin Family"], [1735820, "Christmas Eve Sarajevo", "Trans-Siberian Orchestra"], [1941170, "07", ""], [1955320, "Jingle Bells", ""], [2208980, "Talking Trees – Part 2", ""], [2249911, "08", ""], [2261361, "Nutrocker", "Trans-Siberian Orchestra"], [2507211, "09", ""], [2518461, "Blue Christmas", ""], [2659111, "10", ""], [2671336, "You Make It Feel Like Christmas", "Gwen Stefani feat. Blake Shelton"], [2828101, "11", ""], [2841501, "Star Wars", ""], [3142611, "12", ""], [3155461, "Hallelujah", ""], [3426411, "13", ""], [3438011, "Good King Joy", "Trans-Siberian Orchestra"], [3621011, "14", ""], [3632761, "KPOP Demon Hunters Mashup", ""], [3935186, "Talking Trees – Part 3", ""], [3983440, "15", ""], [3994790, "First Snow", "Trans-Siberian Orchestra"], [4225410, "16", ""], [4237960, "Dueling Jingle Bells", ""], [4357610, "17", ""], [4371310, "Into the Unknown", ""], [4560185, "18", ""], [4572335, "Christmas Wrapping", ""], [4784735, "19", ""], [4796485, "Christmas Can Can", "Straight No Chaser"], [4956735, "20", ""], [4968035, "Celebration", ""], [5125735, "21", ""], [5138485, "Wizards in Winter", "Trans-Siberian Orchestra"], [5324425, "22", ""], [5337975, "The Mountain", ""], [5631600, "23", ""], [5644050, "I Want a Hippopotamus for Christmas (NEW!)", ""], [5799075, "24", ""], [5812375, "Carol of the Bells METAL", ""], [5966795, "25", ""], [5978395, "Boughs of Holly", "Trans-Siberian Orchestra"], [6243395, "26", ""], [6257195, "Jingle Bells", "Basshunter"], [6427470, "27", ""], [6441920, "An Angel Came Down", "Trans-Siberian Orchestra"], [6673420, "28", ""], [6685170, "Wish Liszt", "Trans-Siberian Orchestra"], [6903170, "29", ""], [6915070, "A Mad Russian's Christmas", "Trans-Siberian Orchestra"], [7197530, "30", ""], [7209480, "LIVE REQUIEM", ""]];
 const intro=tracks[1][0], loopEnd=tracks.at(-1)[0], finale=517000;
@@ -482,17 +509,18 @@ const date=document.getElementById('hllDate'), rows=document.getElementById('hll
 const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',second:'2-digit'});
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const label=t=> /^\d+$/.test(t[1])?'Announcement '+t[1]:t[1]+(t[2]?' – '+t[2]:'');
-for(const t of tracks.filter(t=>!/^\d+$/.test(t[1]))){const li=document.createElement('li');li.textContent=label(t);document.getElementById('hllSongs').append(li);}
+let number=0;for(const t of tracks.filter(t=>!/^\d+$/.test(t[1]))){const row=document.createElement('div');row.className='hll-song-row';const special=t===tracks[0]?'OPENING ONLY':t===tracks.at(-1)?'FINALE ONLY':t[1].includes('(NEW!)')?'NEW!':'';const n=document.createElement('span');n.className='hll-song-number';n.textContent=t===tracks[0]||t===tracks.at(-1)?'★':++number;const info=document.createElement('div');const title=document.createElement('div');title.className='hll-song-title';title.textContent=t[1].replace(' (NEW!)','');if(special){const badge=document.createElement('span');badge.className='hll-new';badge.textContent=special;title.append(' ',badge);}info.append(title);if(t[2]){const artist=document.createElement('div');artist.className='hll-song-artist';artist.textContent=t[2];info.append(artist);}const time=document.createElement('span');time.className='hll-song-time';const seconds=Math.round((t===tracks.at(-1)?finale:tracks[tracks.indexOf(t)+1][0]-t[0])/1000);time.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');row.append(n,info,time);document.getElementById('hllSongs').append(row);}
+
 date.value=today()<'2026-12-04'?'2026-12-04':today()>'2026-12-31'?'2026-12-31':today();
 function render(){rows.replaceChildren();const d=date.value;if(!d||d<'2026-12-04'||d>'2026-12-31'){document.getElementById('hllHours').textContent='Select a date from December 4–31.';return;}
 const weekday=new Date(d+'T12:00:00-06:00').getUTCDay();let start=17,end=weekday===0?21.5:weekday===5||weekday===6?22:21;
 if(d==='2026-12-04'){start=18;end=22;}if(d==='2026-12-24')end=23;if(d==='2026-12-25'){start=16;end=23;}if(d==='2026-12-31')end=24;
 const midnight=Date.parse(d+'T00:00:00-06:00'), opening=midnight+start*3600000, closing=midnight+end*3600000;
-let cursor=opening;const now=Date.now();
-function add(t,duration){const finish=cursor+duration;if(toggle.checked||!/^\d+$/.test(t[1])){const tr=document.createElement('tr');if(now>=cursor&&now<finish)tr.className='playing';for(const value of [fmt.format(cursor),label(t),fmt.format(finish)]){const td=document.createElement('td');td.textContent=value;tr.append(td);}rows.append(tr);}cursor=finish;}
-add(tracks[0],intro);let i=1;while(cursor<closing){add(tracks[i],tracks[i+1][0]-tracks[i][0]);i++;if(i===tracks.length-1)i=1;}const finaleStart=cursor;add(tracks.at(-1),finale);
+let cursor=opening;let playthrough=1;const now=Date.now();
+function add(t,duration){const finish=cursor+duration;if(toggle.checked||!/^\d+$/.test(t[1])){const tr=document.createElement('tr');if(now>=cursor&&now<finish)tr.className='playing';for(const value of [fmt.format(cursor),label(t),t===tracks[0]?"Opening":t===tracks.at(-1)?"Finale":"Loop "+playthrough]){const td=document.createElement('td');td.textContent=value;tr.append(td);}rows.append(tr);}cursor=finish;}
+add(tracks[0],intro);let i=1;while(cursor<closing){add(tracks[i],tracks[i+1][0]-tracks[i][0]);i++;if(i===tracks.length-1){i=1;playthrough++;}}const finaleStart=cursor;add(tracks.at(-1),finale);
 document.getElementById('hllHours').textContent='Scheduled hours: '+fmt.format(opening)+' – '+fmt.format(closing)+' | Estimated finale: '+fmt.format(finaleStart)+' | Estimated end: '+fmt.format(cursor);}
-date.addEventListener('change',render);toggle.addEventListener('change',render);render();setInterval(render,15000);
+document.getElementById('hllNowBtn').addEventListener('click',()=>{const d=today();if(d>='2026-12-04'&&d<='2026-12-31')date.value=d;render();const active=rows.querySelector('.playing');const sc=document.getElementById('hllScheduleScroll');if(active)sc.scrollTop+=active.getBoundingClientRect().top-sc.getBoundingClientRect().top-48;else sc.scrollTop=0;});date.addEventListener('change',render);toggle.addEventListener('change',render);render();setInterval(render,15000);
 })();</script></section>
     
     <!-- ===== DONATION SECTION =====
