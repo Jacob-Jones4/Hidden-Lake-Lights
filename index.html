@@ -148,7 +148,7 @@ Pixel Light Show
     }
     #openingDelayPopup small { display: block; margin-top: 15px; color: #aaa; }
   </style>
-</head>
+<style>.hll-live-eq{display:flex;gap:3px;height:20px;align-items:end;margin-top:8px}.hll-live-eq i{width:4px;height:100%;background:#65df91;border-radius:3px;transform-origin:bottom;animation:hllLiveBeat .8s ease-in-out infinite alternate;animation-delay:var(--d)}@keyframes hllLiveBeat{from{transform:scaleY(.2)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.hll-live-eq i{animation:none}}#hllLiveMusic[hidden],#hllLiveArt[hidden],#hllLiveNext[hidden],#hllLiveError[hidden]{display:none!important}</style></head>
 
 <body>
 
@@ -283,6 +283,13 @@ Pixel Light Show
           <p class="live-status-label">2026 Christmas Show Status</p>
           <h2 id="christmasLiveStatusTitle" class="live-status-title">Checking show status...</h2>
           <p class="live-status-message" id="liveShowStatusMessage">Loading the current Hidden Lake Lights schedule.</p>
+          <div id="hllLiveMusic" hidden style="margin-top:18px;border-top:1px solid #ffffff22;padding-top:16px">
+            <div style="display:flex;align-items:center;gap:14px">
+              <img id="hllLiveArt" alt="Album artwork" hidden referrerpolicy="no-referrer" style="width:76px;height:76px;object-fit:cover;border-radius:12px">
+              <div style="min-width:0"><small style="color:#65df91;font-weight:800;letter-spacing:2px">NOW PLAYING</small><div id="hllLiveSong" style="font-size:1.25rem;font-weight:800;overflow-wrap:anywhere"></div><div id="hllLiveArtist" style="opacity:.8"></div><div class="hll-live-eq" aria-hidden="true"><i style="--d:-0.0s"></i><i style="--d:-0.13s"></i><i style="--d:-0.26s"></i><i style="--d:-0.39s"></i><i style="--d:-0.52s"></i><i style="--d:-0.65s"></i><i style="--d:-0.78s"></i><i style="--d:-0.91s"></i><i style="--d:-1.04s"></i><i style="--d:-1.17s"></i><i style="--d:-1.3s"></i><i style="--d:-1.4300000000000002s"></i></div></div>
+            </div><p id="hllLiveNext" hidden style="margin:12px 0 0;font-size:.85rem"></p>
+          </div>
+          <p id="hllLiveError" hidden style="font-size:.8rem;opacity:.7">Live song information unavailable.</p>
         </div>
         <div class="live-status-radio">
           <span>📻</span>
@@ -780,5 +787,36 @@ updateCountdown("openingNightCountdown", new Date("2026-12-04T18:00:00-06:00").g
   </script>
 
   <!-- ===== PAGE END ===== -->
-</body>
+<script>
+(() => {
+ const $=id=>document.getElementById(id), panel=$('hllLiveMusic'), art=$('hllLiveArt'), error=$('hllLiveError');
+ let busy=false;
+ function scheduledWindow(){
+   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+   const d=+parts.day,m=+parts.month,y=+parts.year,t=+parts.hour*60+ +parts.minute;
+   if(y===2027&&m===1&&d===1&&t<30)return true;
+   if(y!==2026||m!==12||d<4)return false;
+   const start=d===4?1080:d===25?960:1020;
+   const end=d===31?1440:[24,25].includes(d)?1380:['Fri','Sat'].includes(parts.weekday)?1320:parts.weekday==='Sun'?1290:1260;
+   return t>=start&&t<end+30;
+ }
+ async function update(){
+   if(busy||document.hidden)return;
+   if(!scheduledWindow()){panel.hidden=true;error.hidden=true;return;}
+   busy=true;
+   try{
+     const r=await fetch('https://interactive.hiddenlakelights.com/api/now-playing',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8000)});
+     if(!r.ok)throw Error('Status unavailable');
+     const s=await r.json(); if(!s.available)throw Error('Status unavailable');
+     error.hidden=true;panel.hidden=!s.now;
+     if(!s.now)return;
+     $('hllLiveSong').textContent=s.now.title;$('hllLiveArtist').textContent=s.now.artist||'';
+     const url=s.now.imageUrl||'';if(art.dataset.url!==url){art.dataset.url=url;art.hidden=!url;if(url)art.src=url;else art.removeAttribute('src');}
+     $('hllLiveNext').hidden=!s.next;$('hllLiveNext').textContent=s.next?'UP NEXT · '+s.next.title:'';
+   }catch{panel.hidden=true;error.hidden=false;}finally{busy=false;}
+ }
+ art.addEventListener('error',()=>{art.hidden=true});
+ update();setInterval(update,5000);document.addEventListener('visibilitychange',update);
+})();
+</script></body>
 </html>
