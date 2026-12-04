@@ -3308,3 +3308,12 @@ h2.live-status-title {
         letter-spacing: 0;
     }
 }
+/* Keep Hidden Lake Lights logo text on one line */
+.site-header .logo {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.site-header .logo span {
+    white-space: nowrap;
+}
