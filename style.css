@@ -3317,3 +3317,17 @@ h2.live-status-title {
 .site-header .logo span {
     white-space: nowrap;
 }
+/* Discreet admin login shortcut */
+.admin-lock {
+    display: block;
+    width: fit-content;
+    margin: 10px auto;
+    font-size: 12px;
+    opacity: 0.25;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.admin-lock:hover {
+    opacity: 1;
+}
