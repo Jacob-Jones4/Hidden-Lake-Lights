@@ -966,7 +966,14 @@ function countdown() {
      const r=await fetch('https://interactive.hiddenlakelights.com/api/now-playing',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8000)});
      if(!r.ok)throw Error('Status unavailable');
      const s=await r.json(); if(!s.available)throw Error('Status unavailable');
-     error.hidden=true;panel.hidden=!s.now;
+
+// Ignore sequences that play outside of show hours.
+const ignoredSequences = ['on', 'starts at 6'];
+if (ignoredSequences.includes(String(s.now?.title || '').trim().toLowerCase())) {
+    s.now = null;
+}
+
+error.hidden=true;panel.hidden=!s.now;
      if(!s.now&&settings?.status&&settings.status!=='auto'){status('override','SHOW '+settings.status.toUpperCase(),settings.notice||'Please check back for updates.');return;}
      if(!s.now){status('offline','SHOW OFFLINE','The Christmas light show is not currently running. Check the schedule below for show hours.');return;}
      highlight(s.now);status('live','THE SHOW IS LIVE!','Enjoy the Christmas light show and tune your radio to 90.1 FM.');
